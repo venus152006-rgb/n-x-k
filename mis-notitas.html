@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>💛 Nuestras Notitas</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', 'Brush Script MT', cursive, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #fff0f5 0%, #ffe4ec 50%, #ffd6e0 100%);
+            min-height: 100vh;
+            padding: 20px;
+            transition: padding 0.3s ease;
+        }
+
+        body.pantalla-completa {
+            padding: 0;
+        }
+
+        .contenedor {
+            max-width: 850px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            text-align: center;
+            color: #b84a72;
+            margin-bottom: 10px;
+            font-size: 2.2rem;
+        }
+
+        .subtitulo {
+            text-align: center;
+            color: #d1608c;
+            margin-bottom: 30px;
+            font-size: 1.1rem;
+        }
+
+        .botones-superiores {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            margin-bottom: 25px;
+            flex-wrap: wrap;
+        }
+
+        .btn-pantalla {
+            background: linear-gradient(135deg, #74b9ff 0%, #0984e3 100%);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 25px;
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .btn-pantalla:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(9, 132, 227, 0.3);
+        }
+
+        .formulario-contenedor {
+            position: relative;
+            transition: all 0.3s ease;
+        }
+
+        .tarjeta-formulario {
+            background: white;
+            padding: 25px;
+            border-radius: 20px;
+            box-shadow: 0 8px 32px rgba(184, 74, 114, 0.15);
+            margin-bottom: 40px;
+            transition: all 0.3s ease;
+        }
+
+        body.pantalla-completa .tarjeta-formulario {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100vh;
+            z-index: 100;
+            margin: 0;
+            border-radius: 0;
+            overflow-y: auto;
+            padding: 30px 20px;
+        }
+
+        .btn-cerrar {
+            display: none;
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: #e74c3c;
+            color: white;
+            border: none;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            font-size: 1.2rem;
+            cursor: pointer;
+            z-index: 101;
+        }
+
+        body.pantalla-completa .btn-cerrar {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        label {
+            display: block;
+            margin: 12px 0 5px;
+            color: #8a395c;
+            font-weight: 500;
+        }
+
+        input[type="text"], textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #f0d0dc;
+            border-radius: 12px;
+            font-size: 1rem;
+            outline: none;
+            transition: border 0.3s;
+        }
+
+        input:focus, textarea:focus {
+            border-color: #d1608c;
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        .subida-imagen {
+            border: 2px dashed #f0d0dc;
+            border-radius: 12px;
+            padding: 20px;
+            text-align: center;
+            margin: 10px 0;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .subida-imagen:hover {
+            border-color: #d1608c;
+            background: #fff5f8;
+        }
+
+        #imagen-preview {
+            max-width: 100%;
+            max-height: 200px;
+            margin-top: 10px;
+            border-radius: 10px;
+            display: none;
+            object-fit: cover;
+        }
+
+        .contenedor-imagen-previa {
+            position: relative;
+            display: inline-block;
+        }
+
+        .borrar-imagen-previa {
+            position: absolute;
+            top: -8px;
+            right: -8px;
+            background: #e74c3c;
+            color: white;
+            border: none;
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            font-size: 0.8rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+        }
+
+        .colores {
+            display: flex;
+            gap: 12px;
+            margin: 10px 0 20px;
+            flex-wrap: wrap;
+        }
+
+        .color-opcion {
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            cursor: pointer;
+            border: 3px solid transparent;
+            transition: transform 0.2s, border 0.2s;
+        }
+
+        .color-opcion:hover {
+            transform: scale(1.15);
+        }
+
+        .color-opcion.seleccionado {
+            border-color: #555;
+            box-shadow: 0 0 0 2px white, 0 0 0 4px #d1608c;
+        }
+
+        button.btn-guardar {
+            background: linear-gradient(135deg, #e86a94 0%, #d14e7a 100%);
+            color: white;
+            border: none;
+            padding: 14px 30px;
+            border-radius: 30px;
+            font-size: 1.1rem;
+            cursor: pointer;
+            width: 100%;
+            margin-top: 10px;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        button.btn-guardar:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(209, 78, 122, 0.35);
+        }
+
+        h2 {
+            color: #b84a72;
+            margin-bottom: 20px;
+            font-size: 1.4rem;
+        }
+
+        .lista-notas {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 25px;
+        }
+
+        .nota {
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+            position: relative;
+            transform: rotate(-1deg);
+            transition: transform 0.2s;
+        }
+
+        .nota:nth-child(even) {
+            transform: rotate(1deg);
+        }
+
+        .nota:hover {
+            transform: scale(1.03) rotate(0deg);
+            z-index: 5;
+        }
+
+        .nota .autor {
+            font-weight: 600;
+            margin-bottom: 8px;
+            font-size: 0.95rem;
+        }
+
+        .nota .mensaje {
+            line-height: 1.5;
+            font-size: 1rem;
+            margin-bottom: 12px;
+            white-space: pre-wrap;
+        }
+
+        .nota .imagen-nota {
+            width: 100%;
+            border-radius: 10px;
+            margin-bottom: 10px;
+            object-fit: cover;
+            max-height: 250px;
+            cursor: pointer;
+        }
+
+        .nota .contenedor-imagen {
+            position: relative;
+            display: inline-block;
+            width: 100%;
+        }
+
+        .nota .borrar-imagen {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            background: rgba(231, 76, 60, 0.9);
+            color: white;
+            border: none;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            font-size: 0.85rem;
+            cursor: pointer;
+            opacity: 0;
+            transition: opacity 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .nota:hover .borrar-imagen {
+            opacity: 1;
+        }
+
+        .nota .fecha {
+            font-size: 0.75rem;
+            opacity: 0.7;
+            text-align: right;
+            margin-top: 5px;
+        }
+
+        .nota .borrar-nota {
+            position: absolute;
+            top: 8px;
+            right: 10px;
+            font-size: 1rem;
+            cursor: pointer;
+            opacity: 0;
+            transition: opacity 0.2s;
+            color: #888;
+            background: none;
+            border: none;
+        }
+
+        .nota:hover .borrar-nota {
+            opacity: 1;
+        }
+
+        .sin-notas {
+            text-align: center;
+            color: #a0788a;
+            padding: 40px 20px;
+            font-style: italic;
+        }
+
+        .oculto {
+            display: none !important;
+        }
+    </style>
+</head>
+<body>
+    <div class="contenedor">
+        <h1>💛 Nuestras Notitas 💛</h1>
+        <p class="subtitulo">Donde cada palabra y cada recuerdo queda guardado para siempre</p>
+
+        <div class="botones-superiores">
+            <button class="btn-pantalla" id="btn-pantalla-completa" onclick="activarPantallaCompleta()">✏️ Escribir en pantalla completa</button>
+        </div>
+
+        <div class="formulario-contenedor" id="contenedor-formulario">
+            <button class="btn-cerrar" onclick="cerrarPantallaCompleta()">✕</button>
+            
+            <div class="tarjeta-formulario" id="tarjeta-formulario">
+                <label for="nombre">Tu nombre 💌</label>
+                <input type="text" id="nombre" placeholder="Escribe tu nombre...">
+
+                <label for="mensaje">Tu mensajito ✍️</label>
+                <textarea id="mensaje" placeholder="Escribe lo que sientes, lo que recuerdas, lo que quieras decirme..."></textarea>
+
+                <label>Agregar una imagen 🖼️ (opcional)</label>
+                <div class="subida-imagen" id="zona-imagen" onclick="document.getElementById('input-imagen').click()">
+                    <p>📷 Haz clic para elegir una foto o imagen</p>
+                    <input type="file" id="input-imagen" accept="image/*" style="display: none;" onchange="previsualizarImagen(event)">
+                    <div class="contenedor-imagen-previa" id="contenedor-previa" style="display: none;">
+                        <img id="imagen-preview" alt="Vista previa">
+                        <button class="borrar-imagen-previa" onclick="event.stopPropagation(); quitarImagen()">✕</button>
+                    </div>
+                </div>
+
+                <label>Elige el color de tu notita 🎨</label>
+                <div class="colores">
+                    <div class="color-opcion" data-color="#fff59d" style="background: #fff59d;" title="Amarillo"></div>
+                    <div class="color-opcion" data-color="#a5d6a7" style="background: #a5d6a7;" title="Verde"></div>
+                    <div class="color-opcion" data-color="#ef9a9a" style="background: #ef9a9a;" title="Rosa"></div>
+                    <div class="color-opcion" data-color="#90caf9" style="background: #90caf9;" title="Celeste"></div>
+                    <div class="color-opcion" data-color="#e1bee7" style="background: #e1bee7;" title="Lila"></div>
+                    <div class="color-opcion" data-color="#ffcc80" style="background: #ffcc80;" title="Durazno"></div>
+                </div>
+
+                <button class="btn-guardar" onclick="agregarNota()">💌 Guardar mi notita</button>
+            </div>
+        </div>
+
+        <h2>📝 Todas nuestras notitas</h2>
+        <div id="lista-notas" class="lista-notas"></div>
+    </div>
+
+    <script>
+        let colorSeleccionado = '#fff59d';
+        let imagenBase64 = null;
+        const colores = document.querySelectorAll('.color-opcion');
+
+        // Seleccionar color
+        colores.forEach(color => {
+            color.addEventListener('click', () => {
+                colores.forEach(c => c.classList.remove('seleccionado'));
+                color.classList.add('seleccionado');
+                colorSeleccionado = color.getAttribute('data-color');
+            });
+        });
+
+        // Pantalla completa al escribir
+        function activarPantallaCompleta() {
+            document.body.classList.add('pantalla-completa');
+            document.getElementById('nombre').focus();
+        }
+
+        function cerrarPantallaCompleta() {
+            document.body.classList.remove('pantalla-completa');
+        }
+
+        // Previsualizar y convertir imagen
+        function previsualizarImagen(event) {
+            const archivo = event.target.files[0];
+            if (!archivo) return;
+
+            const lector = new FileReader();
+            lector.onload = function(e) {
+                imagenBase64 = e.target.result;
+                const vista = document.getElementById('imagen-preview');
+                vista.src = imagenBase64;
+                vista.style.display = 'block';
+                document.getElementById('contenedor-previa').style.display = 'inline-block';
+            };
+            lector.readAsDataURL(archivo);
+        }
+
+        function quitarImagen() {
+            imagenBase64 = null;
+            document.getElementById('imagen-preview').src = '';
+            document.getElementById('contenedor-previa').style.display = 'none';
+            document.getElementById('input-imagen').value = '';
+        }
+
+        // Cargar y guardar notas
+        let notas = JSON.parse(localStorage.getItem('nuestrasNotas')) || [];
+
+        function guardarNotas() {
+            localStorage.setItem('nuestrasNotas', JSON.stringify(notas));
+        }
+
+        function agregarNota() {
+            const nombre = document.getElementById('nombre').value.trim();
+            const mensaje = document.getElementById('mensaje').value.trim();
+
+            if (!nombre || !mensaje) {
+                alert('💛 Escribe tu nombre y tu mensajito primero, por favor');
+                return;
+            }
+
+            const nuevaNota = {
+                id: Date.now(),
+                nombre: nombre,
+                mensaje: mensaje,
+                color: colorSeleccionado,
+                imagen: imagenBase64,
+                fecha: new Date().toLocaleDateString('es-ES', {
+                    day: 'numeric',
+                    month: 'long',
+                    year: 'numeric',
+                    hour: '2-digit',
+                    minute: '2-digit'
+                })
+            };
+
+            notas.unshift(nuevaNota);
+            guardarNotas();
+            mostrarNotas();
+
+            // Limpiar todo
+            document.getElementById('nombre').value = '';
+            document.getElementById('mensaje').value = '';
+            quitarImagen();
+            cerrarPantallaCompleta();
+        }
+
+        function borrarImagenDeNota(idNota) {
+            if (!confirm('¿Eliminar solo esta imagen? 📸')) return;
+            const nota = notas.find(n => n.id === idNota);
+            if (nota) {
+                nota.imagen = null;
+                guardarNotas();
+                mostrarNotas();
+            }
+        }
+
+        function borrarNotaCompleta(id) {
+            if (confirm('¿Seguro que quieres borrar esta notita completa? 🥺')) {
+                notas = notas.filter(nota => nota.id !== id);
+                guardarNotas();
+                mostrarNotas();
+            }
+        }
+
+        function mostrarNotas() {
+            const contenedor = document.getElementById('lista-notas');
+
+            if (notas.length === 0) {
+                contenedor.innerHTML = '<p class="sin-notas">📭 Aquí aparecerán todas las notitas que nos escribamos... ¡Sé la primera en escribir una! 💌</p>';
+                return;
+            }
+
+            contenedor.innerHTML = '';
+            notas.forEach(nota => {
+                const div = document.createElement('div');
+                div.className = 'nota';
+                div.style.background = nota.color;
+
+                let parteImagen = '';
+                if (nota.imagen) {
+                    parteImagen = `
+                        <div class="contenedor-imagen">
+                            <img src="${nota.imagen}" class="imagen-nota" alt="Imagen de la notita">
+                            <button class="borrar-imagen" onclick="borrarImagenDeNota(${nota.id})">✕</button>
+                        </div>
+                    `;
+                }
+
+                div.innerHTML = `
+                    <button class="borrar-nota" onclick="borrarNotaCompleta(${nota.id})">✕</button>
+                    <p class="autor">✨ ${nota.nombre}</p>
+                    ${parteImagen}
+                    <p class="mensaje">${nota.mensaje}</p>
+                    <p class="fecha">${nota.fecha}</p>
+                `;
+                contenedor.appendChild(div);
+            });
+        }
+
+        // Inicializar
+        mostrarNotas();
+        colores[0].classList.add('seleccionado');
+    </script>
+</body>
+</html>
